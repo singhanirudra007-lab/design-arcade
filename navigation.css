@@ -121,9 +121,32 @@
 .poster-hick i{border-radius:14px;rotate:25deg;background:linear-gradient(135deg,#fff2bc,#ee9e52);box-shadow:3px 5px #be773d}
 @media(max-width:700px){
  .hero-pointers .pointer-mira{left:7%;top:5%;--dx:10px;--dy:6px}.hero-pointers .pointer-kai{right:6%;top:7%;--dx:-10px;--dy:-6px}
- .hero:has(.hero-lessons) .hero-copy{padding:64px 12px 15px}.hero-lessons{width:100%;height:210px;display:flex;align-items:flex-start;gap:8px;padding:9px 16px 14px;overflow-x:auto;scroll-snap-type:x proximity}
- .poster{position:relative;inset:auto;flex:0 0 145px;height:183px;transform:rotate(-2deg);scroll-snap-align:center;padding:12px}
- .poster:is(:hover,:focus-visible){transform:translateY(-3px)}.poster-hierarchy{order:-2}.poster-fitts{order:-1;rotate:2deg}
+ .hero:has(.hero-lessons) .hero-copy{padding:64px 12px 15px}
+ .hero-lessons {
+   width: min(100%, 490px);
+   container-type: inline-size;
+   aspect-ratio: 100 / 46;
+   height: auto;
+   flex-shrink: 0;
+ }
+ .hero-lessons .poster {
+   width: 36%;
+   height: 52cqw;
+   padding: 3cqw;
+   border-radius: 4cqw;
+   transform: translateX(-50%) rotate(var(--turn));
+ }
+ .hero-lessons .poster strong {font-size: clamp(13px, 4.1cqw, 19px)}
+ .hero-lessons .poster small {font-size: clamp(10px, 3cqw, 13px)}
+ .hero-lessons .poster-art {top: 41%; bottom: 15%}
+ .hero-lessons :is(.poster-fitts, .poster-hick) {text-align: right}
+ .hero-lessons :is(.poster-fitts, .poster-hick) strong {width: min-content; margin-left: auto}
+ .poster-proximity {--offset: -23.5%; --turn: -21deg; --drop: 13cqw}
+ .poster-contrast {--offset: -13%; --turn: -11deg; --drop: 5cqw}
+ .poster-fitts {--offset: 13%; --turn: 11deg; --drop: 5cqw}
+ .poster-hick {--offset: 23.5%; --turn: 21deg; --drop: 13cqw}
+ .hero-lessons .poster-hierarchy {z-index: 6}
+ .hero-lessons .poster-contrast, .hero-lessons .poster-fitts {z-index: 5}
 }
 @media(prefers-reduced-motion:reduce){.hero-pointers span{animation:none}}
 
