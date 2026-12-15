@@ -139,8 +139,7 @@
  .hero-lessons .poster strong {font-size: clamp(13px, 4.1cqw, 19px)}
  .hero-lessons .poster small {font-size: clamp(10px, 3cqw, 13px)}
  .hero-lessons .poster-art {top: 41%; bottom: 15%}
- .hero-lessons :is(.poster-fitts, .poster-hick) {text-align: right}
- .hero-lessons :is(.poster-fitts, .poster-hick) strong {width: min-content; margin-left: auto}
+ .hero-lessons :is(.poster-fitts, .poster-hick) strong {white-space: nowrap}
  .poster-proximity {--offset: -23.5%; --turn: -21deg; --drop: 13cqw}
  .poster-contrast {--offset: -13%; --turn: -11deg; --drop: 5cqw}
  .poster-fitts {--offset: 13%; --turn: 11deg; --drop: 5cqw}
