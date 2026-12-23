@@ -364,6 +364,30 @@ function arena(){
   <label for="player-name">Player name</label><input id="player-name" maxlength="24" placeholder="e.g. PixelPilot" value="${escape(playerName)}"><div class="arena-actions">${button('Find a match','random','primary',{disabled:busy})}${button('Create room','create','secondary',{disabled:busy})}</div>
   <form id="join-code" class="join-row"><label for="room-code">Have a room code?</label><div><input id="room-code" maxlength="6" placeholder="Room code" required>${shiny('Join',{type:'submit',className:'secondary',disabled:busy})}</div></form><p class="error" role="status">${escape(notice)}</p></section></div>`;
 }
+function quizOutcome(ranked) {
+  if (game.mode === 'solo') return '<h1>Game complete</h1>';
+
+  const leaders = ranked.filter(player => player.score === ranked[0].score);
+  const tied = leaders.length > 1;
+  const inFirst = leaders.some(player => player.me);
+  const names = new Intl.ListFormat('en').format(leaders.map(player => player.name));
+  const headline = tied ? 'Tied for first' : inFirst ? 'You won!' : 'Quiz winner';
+  const trophy = inFirst && !tied ? `
+    <div class="quiz-trophy" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round">
+        <path d="M13 10H4Q4 25 16 25M35 10H44Q44 25 32 25M24 31V41M15 42H33" stroke-linecap="round"/>
+        <path d="M12 6H36Q36 31 24 31T12 6Z" fill="#ffdc80"/>
+        <path d="M24 10L26 15L31 15L27 19L28 24L24 21L20 24L21 19L17 15L22 15Z" fill="currentColor" stroke="none"/>
+      </svg>
+    </div>` : '';
+  return `<div class="quiz-outcome" role="status">
+    ${trophy}
+    <h1>${headline}</h1>
+    <p><strong>${escape(names)}</strong> · ${leaders[0].score} coins${tied ? ' each' : ''}</p>
+    ${inFirst ? '' : '<p>You tried well! Start practising to win next time.</p>'}
+  </div>`;
+}
+
 function gamePage(){
   const g=game.state;
   const me=g.players.find(player=>player.me);
@@ -372,7 +396,9 @@ function gamePage(){
   const scores=`<ul class="players">${ranked.map(player=>`<li><span>${escape(player.name)}${player.me?' <small>(you)</small>':''}</span><b>✦ ${player.score}</b></li>`).join('')}</ul>`;
   const lobby=`<h1>${g.type==='random'?'Finding players':'Your room'}</h1><p>${g.type==='random'?`${g.players.length} of 3 players joined. The round starts when all three arrive.`:'Share this code. The host can start when at least two players have joined.'}</p>${g.type==='private'?`<div class="room-code">${g.code}</div>`:''}${scores}${g.canStart?button('Start match','start'):''}`;
   const question=`<div class="game-meta"><span>Question ${g.round} of ${g.total}</span><span id="timer">${seconds}s</span></div><h1>${escape(g.prompt??'')}</h1>${g.phase==='question'?(g.result?'<p role="status">Answer submitted. Waiting for the reveal…</p>':`<form id="answer-form"><label for="answer-field">Your answer</label><div class="answer-row"><input id="answer-field" required maxlength="160" autocomplete="off" placeholder="Type the term">${shiny('Submit',{type:'submit',className:'primary'})}</div></form>`):`<div class="feedback ${g.result?.correct?'good':'retry'}" role="status"><b>${escape(g.reveal?.answer??'')}</b><p>${escape(g.reveal?.why??'')}</p><span>${g.result?.correct?'✦ +'+g.result.coins+' coins':g.result?'No coins this round':'Time’s up'}</span></div>`}${scores}`;
-  const final=`<h1>${ranked.length>1&&me?.score===ranked[0].score?(ranked.filter(player=>player.score===me.score).length>1?'You tied for first!':'You finished first!'):'Game complete'}</h1><p>You earned <strong>${me?.score??0} coins</strong>.</p>${scores}${button('Play again','leave')}`;
+  const final = g.phase === 'finished' ? `${quizOutcome(ranked)}
+    ${game.mode === 'solo' || me?.score < ranked[0].score ? `<p>You earned <strong>${me?.score ?? 0} coins</strong>.</p>` : ''}
+    ${scores}${button('Play again','leave')}` : '';
   return `<div class="game-wrapper">${button('← Arena','leave','quiet')}<section class="game-card"><p class="eyebrow"><span></span> ${game.mode==='solo'?'SOLO PRACTICE':'LIVE QUIZ'}</p>${g.phase==='lobby'?lobby:g.phase==='finished'?final:question}<p class="error" role="status">${escape(notice)}</p></section></div>`;
 }
 const accountSections = [
